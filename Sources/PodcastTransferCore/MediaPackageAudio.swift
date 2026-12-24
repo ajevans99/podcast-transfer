@@ -13,9 +13,9 @@ enum MediaPackageAudio {
     var errorDescription: String? {
       switch self {
       case .invalidPackage(let detail):
-        return "Cannot extract downloaded audio: \(detail)"
+        return "Couldn’t extract the audio: \(detail)"
       case .noAudio:
-        return "The download does not contain a complete, unprotected audio stream."
+        return "The download doesn’t have a complete, unprotected audio stream."
       }
     }
   }
@@ -370,7 +370,10 @@ enum MediaPackageAudio {
   }
 
   private static func document(at url: URL) throws -> XMLDocument {
-    try XMLDocument(data: Data(contentsOf: url), options: .nodeLoadExternalEntitiesNever)
+    guard FileManager.default.fileExists(atPath: url.path) else {
+      throw ExportError.invalidPackage("the download is incomplete.")
+    }
+    return try XMLDocument(data: Data(contentsOf: url), options: .nodeLoadExternalEntitiesNever)
   }
 
   private static func text(_ name: String, in node: XMLNode?) throws -> String? {

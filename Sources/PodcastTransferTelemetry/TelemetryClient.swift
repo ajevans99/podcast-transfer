@@ -64,6 +64,9 @@ extension TelemetryClient {
         TelemetryDeck.initialize(config: config)
       },
       track: { event in
+        // Without an app ID there’s nothing to configure, and in debug builds the SDK stops an app
+        // that sends a signal anyway.
+        guard TelemetryManager.isInitialized else { return }
         TelemetryDeck.signal(
           event.signalName,
           parameters: event.parameters

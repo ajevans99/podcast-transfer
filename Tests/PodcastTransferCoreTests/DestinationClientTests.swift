@@ -39,14 +39,37 @@ struct DestinationClientTests {
 
     #expect(FileManager.default.fileExists(atPath: fileURL.path) == false)
   }
-}
 
-private func makeTempDirectory() throws -> URL {
-  let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-  try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-  return url
-}
+  @Test
+  func destinationClientFindsWhatATransferWouldSkip() async throws {
+    let directory = try makeTempDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let destination = directory.appendingPathComponent("destination")
+    let copied = PodcastEpisode.sample(
+      "Part 1/2: Why?",
+      at: directory.appendingPathComponent("1.mp3")
+    )
+    let new = PodcastEpisode.sample("Part 2", at: directory.appendingPathComponent("2.mp3"))
+    try writeTempFile(at: copied.fileURL)
+    _ = try await TransferClient.live().outcome(of: [copied], at: destination)
 
-private func writeTempFile(at url: URL) throws {
-  try Data("demo".utf8).write(to: url)
+    let files = await DestinationClient.live().transferredFiles([copied, new], destination)
+
+    #expect(files == [copied.id: copied.transferredFileURL(in: destination)])
+  }
+
+  @Test
+  func destinationClientSaysWhenAFolderCannotBeRead() async throws {
+    let destination = try makeTempDirectory()
+    let files = FileManager.default
+    try files.setAttributes([.posixPermissions: 0], ofItemAtPath: destination.path)
+    defer {
+      try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: destination.path)
+      try? files.removeItem(at: destination)
+    }
+
+    await #expect(throws: CocoaError.self) {
+      try await DestinationClient.live().listEpisodes(destination)
+    }
+  }
 }

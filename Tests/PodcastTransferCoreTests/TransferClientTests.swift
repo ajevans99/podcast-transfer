@@ -26,7 +26,7 @@ struct TransferClientTests {
     )
 
     let client = TransferClient.live(fileManager: .default)
-    let outcome = try await client.transfer([episode], destination)
+    let outcome = try await client.outcome(of: [episode], at: destination)
 
     #expect(outcome.copied == 1)
     #expect(outcome.skipped == 0)
@@ -73,7 +73,7 @@ struct TransferClientTests {
     )
 
     let client = TransferClient.live(fileManager: .default)
-    let outcome = try await client.transfer([episode], destination)
+    let outcome = try await client.outcome(of: [episode], at: destination)
 
     #expect(outcome.copied == 0)
     #expect(outcome.skipped == 1)
@@ -102,7 +102,7 @@ struct TransferClientTests {
     )
 
     let client = TransferClient.live(fileManager: .default)
-    let outcome = try await client.transfer([episode], destination)
+    let outcome = try await client.outcome(of: [episode], at: destination)
 
     #expect(outcome.copied == 1)
     #expect(outcome.failed.isEmpty)
@@ -115,14 +115,114 @@ struct TransferClientTests {
     let filename = contents.first?.lastPathComponent
     #expect(filename == "fallback.m4a")
   }
+
+  @Test
+  func transferReportsEachEpisodeAndGoesOnAfterAFailure() async throws {
+    let directory = try makeTempDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let destination = directory.appendingPathComponent("destination")
+
+    let missing = PodcastEpisode.sample("Missing", at: directory.appendingPathComponent("1.mp3"))
+    let new = PodcastEpisode.sample("New", at: directory.appendingPathComponent("2.mp3"))
+    let existing = PodcastEpisode.sample("Existing", at: directory.appendingPathComponent("3.mp3"))
+    try writeTempFile(at: new.fileURL)
+    try writeTempFile(at: existing.fileURL)
+    try writeTempFile(at: existing.transferredFileURL(in: destination))
+
+    let episodes = [missing, new, existing]
+    var started: [PodcastEpisode.ID] = []
+    var progress = TransferProgress(episodes: episodes)
+    for try await event in TransferClient.live().transfer(episodes, destination) {
+      if case .started(let id) = event { started.append(id) }
+      progress.apply(event)
+    }
+
+    #expect(started == episodes.map(\.id))
+    #expect(progress.results[new.id] == .copied)
+    #expect(progress.results[existing.id] == .skipped)
+    #expect(
+      progress.outcome(destination: destination).failed
+        == [
+          TransferFailure(source: missing.fileURL, reason: "The download is no longer on this Mac.")
+        ]
+    )
+    #expect(FileManager.default.fileExists(atPath: new.transferredFileURL(in: destination).path))
+  }
+
+  @Test
+  func aCopyThatIsCutOffIsNotTakenForTheEpisode() async throws {
+    let directory = try makeTempDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let destination = directory.appendingPathComponent("destination")
+    let episode = PodcastEpisode.sample("Episode", at: directory.appendingPathComponent("1.mp3"))
+    try writeTempFile(at: episode.fileURL)
+
+    let cutOff = try await TransferClient.live(fileManager: InterruptedFileManager())
+      .outcome(of: [episode], at: destination)
+    #expect(cutOff.failed.count == 1)
+    #expect(await DestinationClient.live().transferredFiles([episode], destination).isEmpty)
+
+    // What’s left when there was no chance to clean up, such as after a crash.
+    try writeTempFile(at: destination.appendingPathComponent(".podcast-transfer/Other.mp3"))
+    let retried = try await TransferClient.live().outcome(of: [episode], at: destination)
+    #expect(retried.copied == 1)
+    #expect(
+      try FileManager.default.contentsOfDirectory(atPath: destination.path) == ["Sample Show"]
+    )
+  }
+
+  @Test
+  func transferSaysWhetherTheDownloadOrTheDestinationCannotBeUsed() async throws {
+    let directory = try makeTempDirectory()
+    let destination = directory.appendingPathComponent("destination")
+    let unreadable = PodcastEpisode.sample(
+      "A",
+      from: "A",
+      at: directory.appendingPathComponent("1.mp3")
+    )
+    let locked = PodcastEpisode.sample(
+      "B",
+      from: "B",
+      at: directory.appendingPathComponent("2.mp3")
+    )
+    try writeTempFile(at: unreadable.fileURL)
+    try writeTempFile(at: locked.fileURL)
+    let files = FileManager.default
+    let lockedFolder = destination.appendingPathComponent("B")
+    try files.createDirectory(at: lockedFolder, withIntermediateDirectories: true)
+    try files.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.fileURL.path)
+    try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: lockedFolder.path)
+    defer {
+      try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: lockedFolder.path)
+      try? files.removeItem(at: directory)
+    }
+
+    let outcome = try await TransferClient.live().outcome(
+      of: [unreadable, locked],
+      at: destination
+    )
+
+    #expect(
+      outcome.failed.map(\.reason) == [
+        "You don’t have permission to read the download.",
+        "You don’t have permission to add files to “destination”.",
+      ]
+    )
+  }
+
+  @Test
+  func transferStopsWhenTheDiskIsDisconnected() async {
+    let destination = URL(fileURLWithPath: "/Volumes/\(UUID().uuidString)/podcasts")
+    await #expect(throws: DestinationDisconnected(destination: Destination(destination))) {
+      try await TransferClient.live().outcome(of: [.sample("Episode")], at: destination)
+    }
+  }
 }
 
-private func makeTempDirectory() throws -> URL {
-  let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-  try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-  return url
-}
-
-private func writeTempFile(at url: URL) throws {
-  try Data("demo".utf8).write(to: url)
+/// Writes part of a file and stops, like a disk that’s unplugged.
+private final class InterruptedFileManager: FileManager, @unchecked Sendable {
+  override func copyItem(at source: URL, to copy: URL) throws {
+    try Data("de".utf8).write(to: copy)
+    throw CocoaError(.fileWriteUnknown)
+  }
 }

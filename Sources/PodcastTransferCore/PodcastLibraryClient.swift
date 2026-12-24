@@ -98,9 +98,8 @@ extension PodcastLibraryClient {
             let podcastImageURL: String? = row["podcastImageURL"]
             let podcastArtworkTemplateURL: String? = row["podcastArtworkTemplateURL"]
 
-            let artworkURL =
-              materializeArtworkURL(episodeArtworkTemplateURL)
-              ?? materializeArtworkURL(podcastImageURL)
+            let podcastArtworkURL =
+              materializeArtworkURL(podcastImageURL)
               ?? materializeArtworkURL(podcastArtworkTemplateURL)
 
             episodes.append(
@@ -112,15 +111,13 @@ extension PodcastLibraryClient {
                 fileURL: fileURL,
                 fileSize: size,
                 createdAt: createdAt,
-                artworkURL: artworkURL
+                artworkURL: materializeArtworkURL(episodeArtworkTemplateURL) ?? podcastArtworkURL,
+                podcastArtworkURL: podcastArtworkURL
               )
             )
           }
 
-          // UI sorts again, but keep a sensible default here too.
-          return episodes.sorted { lhs, rhs in
-            (lhs.createdAt ?? .distantPast) > (rhs.createdAt ?? .distantPast)
-          }
+          return episodes.newestFirst()
         }
       }
     }

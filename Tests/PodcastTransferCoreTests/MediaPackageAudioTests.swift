@@ -75,7 +75,7 @@ struct MediaPackageAudioTests {
     let destination = directory.appendingPathComponent("destination")
     let episode = episode(at: package)
     let client = TransferClient.live()
-    let outcome = try await client.transfer([episode], destination)
+    let outcome = try await client.outcome(of: [episode], at: destination)
     #expect(outcome.copied == 1)
     #expect(outcome.failed.isEmpty)
     let output = destination.appendingPathComponent("Test Show/Test Episode.m4a")
@@ -86,7 +86,7 @@ struct MediaPackageAudioTests {
     #expect(abs(duration - 2) < 0.1)
     #expect(FileManager.default.fileExists(atPath: package.appendingPathComponent("boot.xml").path))
 
-    let repeated = try await client.transfer([episode], destination)
+    let repeated = try await client.outcome(of: [episode], at: destination)
     #expect(repeated.skipped == 1)
     #expect(repeated.copied == 0)
     #expect(repeated.failed.isEmpty)
@@ -254,7 +254,10 @@ struct MediaPackageAudioTests {
     }
 
     let destination = directory.appendingPathComponent("destination")
-    let result = try await TransferClient.live().transfer([episode(at: package)], destination)
+    let result = try await TransferClient.live().outcome(
+      of: [episode(at: package)],
+      at: destination
+    )
     #expect(result.copied == 0)
     #expect(result.failed.count == 1)
     #expect(result.failed.first?.reason.isEmpty == false)

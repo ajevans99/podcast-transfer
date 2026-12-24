@@ -3,14 +3,20 @@ import OSLog
 import PodcastTransferFeature
 import PodcastTransferTelemetry
 import PodcastTransferUI
-import Sharing
 import SwiftUI
 
 @main
 struct PodcastTransferApp: App {
-  @StateObject private var sceneModel = PodcastTransferSceneModel()
+  @State private var library: PodcastTransferViewModel
 
   private static let logger = Logger(subsystem: "PodcastTransfer", category: "Telemetry")
+
+  /// The name that SwiftUI made for earlier versions’ windows from the type of what was in them. With
+  /// it, windows stay where people put them when they update.
+  private static let windowID =
+    "SwiftUI.WindowGroup<SwiftUI.ModifiedContent<PodcastTransferUI.PodcastTransferView, "
+    + "SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<"
+    + "PodcastTransferUI.PodcastTransferSceneModel>>>>-1"
 
   init() {
     prepareDependencies {
@@ -18,6 +24,7 @@ struct PodcastTransferApp: App {
       $0.transferClient = .live()
       $0.telemetryClient = .live()
     }
+    _library = State(initialValue: PodcastTransferViewModel())
 
     let rawAppID =
       (Bundle.main.object(forInfoDictionaryKey: "PodcastTransferTelemetryAppID") as? String) ?? ""
@@ -42,18 +49,13 @@ struct PodcastTransferApp: App {
   }
 
   var body: some Scene {
-    WindowGroup {
-      PodcastTransferView(viewModel: sceneModel.viewModel)
-        .environmentObject(sceneModel)
+    WindowGroup(id: Self.windowID) {
+      PodcastTransferView(library: library)
     }
-    .defaultSize(width: 1100, height: 760)
+    .defaultSize(width: 1160, height: 760)
     .commands {
       PodcastTransferCommands()
+      AboutAndHelpCommands()
     }
-
-    Window("About Podcast Transfer", id: "about") {
-      AboutView()
-    }
-    .windowResizability(.contentSize)
   }
 }
