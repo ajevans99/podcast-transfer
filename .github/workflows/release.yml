@@ -14,7 +14,8 @@ on:
 jobs:
   build-sign-release:
     name: macOS Release Build
-    runs-on: macos-15
+    # Xcode 26 often crashes while compiling App/AppIcon.icon on macOS 15.
+    runs-on: macos-26
     permissions:
       contents: write
     steps:
