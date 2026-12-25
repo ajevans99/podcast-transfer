@@ -14,12 +14,8 @@ extension View {
 
   /// Shows the content’s background behind the toolbar. Without a list to scroll under it, the
   /// toolbar has a background of its own, which looks gray beside the content in dark mode.
-  @ViewBuilder func clearToolbarBackground(_ isClear: Bool = true) -> some View {
-    if #available(macOS 15, *) {
-      toolbarBackgroundVisibility(isClear ? .hidden : .automatic, for: .windowToolbar)
-    } else {
-      toolbarBackground(isClear ? .hidden : .automatic, for: .windowToolbar)
-    }
+  func clearToolbarBackground(_ isClear: Bool = true) -> some View {
+    toolbarBackground(isClear ? .hidden : .automatic, for: .windowToolbar)
   }
 
   /// The window’s main action: tinted glass, or a filled button before macOS 26.
