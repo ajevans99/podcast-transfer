@@ -22,8 +22,8 @@
     {
       "layers": [
         {
-          "image-name": "wave.svg",
-          "name": "wave",
+          "image-name": "microphone.svg",
+          "name": "microphone",
           "glass": true
         }
       ],

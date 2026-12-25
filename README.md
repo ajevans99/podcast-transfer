@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/marketing/app-icon-dark.png">
-    <img src="docs/marketing/app-icon.png" alt="Podcast Transfer’s icon: a white sound wave that turns into an arrow, on orange" width="128" height="128">
+    <img src="docs/marketing/app-icon.png" alt="Podcast Transfer’s icon: a white microphone under two arches of sound, on orange" width="128" height="128">
   </picture>
 </p>
 

@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- A sound wave that turns into an arrow. It's an outline because macOS 26 draws a glass edge
-       between the ends of an open stroke. -->
-  <path fill="#FFFFFF" d="M129.5 559.8 L170.2 407.7 A121 121 0 0 1 403.7 406.7 L455.1 592.2 A27 27 0 0 0 505.8 596 L528 546.2 A137 137 0 0 1 653.1 465 H735.6 L661.9 391.2 A47 47 0 0 1 728.3 324.8 L882.3 478.8 A47 47 0 0 1 882.3 545.2 L728.3 699.2 A47 47 0 0 1 661.9 632.8 L735.6 559 H653.1 A43 43 0 0 0 613.8 584.5 L591.6 634.3 A121 121 0 0 1 364.5 617.3 L313.1 431.8 A27 27 0 0 0 261 432 L220.3 584.2 A47 47 0 0 1 129.5 559.8 Z"/>
-</svg>

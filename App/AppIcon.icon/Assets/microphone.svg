@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFF1E6"/>
+    </linearGradient>
+  </defs>
+  <!-- A microphone under two arches of sound. They're outlines because macOS 26 draws a glass edge
+       between the ends of an open stroke. -->
+  <path fill="url(#face)" d="M412.19 545.27 A99.81 99.81 0 0 1 611.81 545.27 V763.91 A99.81 99.81 0 0 1 412.19 763.91 Z
+    M269.59 659.35 V545.27 A242.41 242.41 0 0 1 754.41 545.27 V659.35 A47.53 47.53 0 0 1 659.35 659.35 V545.27 A147.35 147.35 0 0 0 364.65 545.27 V659.35 A47.53 47.53 0 0 1 269.59 659.35 Z
+    M127 554.78 V545.27 A385 385 0 0 1 897 545.27 V554.78 A47.53 47.53 0 0 1 801.94 554.78 V545.27 A289.94 289.94 0 0 0 222.06 545.27 V554.78 A47.53 47.53 0 0 1 127 554.78 Z"/>
+</svg>
