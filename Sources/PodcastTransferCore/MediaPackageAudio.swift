@@ -100,17 +100,14 @@ enum MediaPackageAudio {
       throw ExportError.noAudio
     }
     let output = workspace.appendingPathComponent("audio.m4a")
+    exporter.outputURL = output
     // Audio-only MPEG-4 supports the edit lists needed to retain interstitials
     // losslessly; the narrower .m4a export type rejects these compositions.
-    if #available(macOS 15, iOS 18, tvOS 18, watchOS 11, *) {
-      try await exporter.export(to: output, as: .mp4)
-    } else {
-      exporter.outputURL = output
-      exporter.outputFileType = .mp4
-      await exporter.export()
-      guard exporter.status == .completed else {
-        throw exporter.error ?? ExportError.noAudio
-      }
+    exporter.outputFileType = .mp4
+    // Built with Xcode 26.2, the newer `export(to:as:)` crashes on macOS 15.
+    await exporter.export()
+    guard exporter.status == .completed else {
+      throw exporter.error ?? ExportError.noAudio
     }
     try Task.checkCancellation()
     let pending = destination.deletingLastPathComponent()
