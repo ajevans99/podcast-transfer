@@ -59,6 +59,29 @@ struct PodcastTransferViewModelTests {
     #expect(library.libraryStatus == .empty)
   }
 
+  /// As with Full Disk Access, which doesn’t need access granted here.
+  @Test
+  func anEmptyLibraryThatCanBeReadDoesNotAskForAccess() async throws {
+    let folder = try makeTempDirectory()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let noLibrary = PodcastLibraryClient.live(databaseURL: folder.appendingPathComponent("None"))
+    let found = try await noLibrary.loadEpisodes()
+    let episodes = LockIsolated(found)
+    let library = withDependencies {
+      $0.libraryAccess.isGranted = { false }
+      $0.podcastLibrary = PodcastLibraryClient { episodes.value }
+    } operation: {
+      PodcastTransferViewModel()
+    }
+
+    await library.task()
+    #expect(library.libraryStatus == .needsAccess)
+
+    episodes.setValue([])
+    await library.refresh()
+    #expect(library.libraryStatus == .empty)
+  }
+
   @Test
   func refusesToTransferWithoutADestination() async {
     let telemetry = LockIsolated<[TelemetryEvent]>([])

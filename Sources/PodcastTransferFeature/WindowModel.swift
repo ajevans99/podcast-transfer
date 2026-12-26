@@ -61,6 +61,9 @@ public final class WindowModel {
     return library.shows.first { $0.id == id }
   }
 
+  /// Whether the window shows the library and the destination, instead of asking for access.
+  public var isBrowsing: Bool { library.libraryStatus != .needsAccess }
+
   // MARK: Episodes
 
   /// The same names as the old Grouped and Table views, which saved windows and usage data use.

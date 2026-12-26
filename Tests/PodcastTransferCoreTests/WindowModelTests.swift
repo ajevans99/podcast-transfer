@@ -35,6 +35,26 @@ struct WindowModelTests {
   // MARK: Showing episodes
 
   @Test
+  func anEmptyLibraryStillShowsTheDestination() async throws {
+    let copied = PodcastEpisode.sample("Copied", from: "Night Ferry")
+    let window = await makeWindow {
+      $0.podcastLibrary = PodcastLibraryClient { [] }
+      $0.destinationClient.listEpisodes = { _ in [copied] }
+    }
+    try await window.library.setDestination(player)
+    window.sidebarSelection = .destination
+    #expect(window.isBrowsing)
+    #expect(window.visibleEpisodes == [copied])
+
+    let locked = await makeWindow {
+      $0.libraryAccess.isGranted = { false }
+      $0.podcastLibrary = PodcastLibraryClient { nil }
+    }
+    await locked.library.task()
+    #expect(!locked.isBrowsing)
+  }
+
+  @Test
   func showsWhatIsSelectedInTheSidebar() async throws {
     let copied = PodcastEpisode.sample("Copied", from: "Night Ferry")
     let window = await makeWindow {

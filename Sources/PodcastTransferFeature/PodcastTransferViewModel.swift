@@ -77,7 +77,6 @@ public final class PodcastTransferViewModel {
 
   public var libraryStatus: LibraryStatus {
     if !episodes.isEmpty { return .loaded }
-    // Reading can work without access being granted here, such as with Full Disk Access.
     if !isAccessGranted { return .needsAccess }
     if let libraryError { return .failed(libraryError) }
     return hasLoaded ? .empty : .loading
@@ -104,7 +103,10 @@ public final class PodcastTransferViewModel {
     isLoading = true
     defer { isLoading = false }
     do {
-      episodes = try await podcastLibrary.loadEpisodes()
+      let found = try await podcastLibrary.loadEpisodes()
+      // Reading can work without access being granted here, such as with Full Disk Access.
+      if found != nil { isAccessGranted = true }
+      episodes = found ?? []
       shows = Show.all(in: episodes)
       libraryError = nil
     } catch {

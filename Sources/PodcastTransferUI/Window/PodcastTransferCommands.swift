@@ -24,7 +24,7 @@ public struct PodcastTransferCommands: Commands {
     CommandGroup(after: .textEditing) {
       Button("Search Episodes") { searchCommandChosen() }
         .keyboardShortcut("f")
-        .disabled(window?.library.libraryStatus != .loaded)
+        .disabled(window?.isBrowsing != true)
     }
     CommandGroup(before: .sidebar) { PresentationItems(window: window) }
     CommandGroup(after: .sidebar) { ViewItems(window: window) }
@@ -72,7 +72,7 @@ private struct PresentationItems: View {
 
   var body: some View {
     Section {
-      if let window, window.library.libraryStatus == .loaded {
+      if let window, window.isBrowsing {
         PresentationToggles(window: window)
       } else {
         PresentationToggles(window: nil)
@@ -103,7 +103,7 @@ private struct ViewItems: View {
       window?.isInspectorPresented.toggle()
     }
     .keyboardShortcut("i", modifiers: [.command, .control])
-    .disabled(window == nil || window?.library.libraryStatus == .needsAccess)
+    .disabled(window?.isBrowsing != true)
     Section {
       Button("Refresh") { Task { await window?.refreshButtonTapped() } }
         .keyboardShortcut("r")
@@ -118,7 +118,7 @@ private struct GoItems: View {
   var body: some View {
     Button("Jump To…") { window?.isPalettePresented = true }
       .keyboardShortcut("k")
-      .disabled(window?.library.libraryStatus != .loaded)
+      .disabled(window?.isBrowsing != true)
     Divider()
     Button("All Episodes") { window?.sidebarSelection = .allEpisodes }
       .disabled(window == nil)

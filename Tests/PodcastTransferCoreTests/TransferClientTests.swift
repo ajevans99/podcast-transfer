@@ -172,6 +172,34 @@ struct TransferClientTests {
   }
 
   @Test
+  func aFailedCopyIsNotInTheWayOfAnotherEpisodeWithItsName() async throws {
+    let directory = try makeTempDirectory()
+    let destination = directory.appendingPathComponent("destination")
+    let locked = destination.appendingPathComponent("Locked")
+    let files = FileManager.default
+    try files.createDirectory(at: locked, withIntermediateDirectories: true)
+    try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: locked.path)
+    defer {
+      try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: locked.path)
+      try? files.removeItem(at: directory)
+    }
+    let trailers = ["Locked", "Open"].map { show in
+      PodcastEpisode.sample(
+        "Trailer",
+        from: show,
+        at: directory.appendingPathComponent("\(show).mp3")
+      )
+    }
+    for trailer in trailers { try writeTempFile(at: trailer.fileURL) }
+
+    let outcome = try await TransferClient.live().outcome(of: trailers, at: destination)
+
+    #expect(outcome.failed.count == 1)
+    #expect(outcome.copied == 1)
+    #expect(files.fileExists(atPath: destination.appendingPathComponent("Open/Trailer.mp3").path))
+  }
+
+  @Test
   func transferSaysWhetherTheDownloadOrTheDestinationCannotBeUsed() async throws {
     let directory = try makeTempDirectory()
     let destination = directory.appendingPathComponent("destination")

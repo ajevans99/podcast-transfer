@@ -126,7 +126,9 @@ private struct PaletteRow: View {
     .foregroundStyle(isHighlighted ? .white : .primary)
     .background {
       if isHighlighted {
-        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.tint)
+        // As in the list, this is darker than the accent color, so white text is easy to read on it.
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+          .fill(Color(nsColor: .selectedContentBackgroundColor))
           .matchedGeometryEffect(id: "highlight", in: highlight)
       }
     }
@@ -136,7 +138,7 @@ private struct PaletteRow: View {
   }
 
   private func secondary(_ style: HierarchicalShapeStyle) -> AnyShapeStyle {
-    isHighlighted ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(style)
+    isHighlighted ? AnyShapeStyle(.white) : AnyShapeStyle(style)
   }
 
   private var highlightedName: AttributedString {

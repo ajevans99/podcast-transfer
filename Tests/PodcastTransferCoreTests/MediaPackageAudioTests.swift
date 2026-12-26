@@ -57,7 +57,9 @@ struct MediaPackageAudioTests {
       }
     }
 
-    let episodes = try await PodcastLibraryClient.live(databaseURL: databaseURL).loadEpisodes()
+    let episodes = try #require(
+      try await PodcastLibraryClient.live(databaseURL: databaseURL).loadEpisodes()
+    )
     #expect(Set(episodes.map(\.fileURL)) == [package, audio, unreadable])
     let packagedEpisode = try #require(episodes.first { $0.fileURL == package })
     #expect(packagedEpisode.podcastTitle == "Test Show")

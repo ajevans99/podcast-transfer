@@ -40,15 +40,15 @@ struct WindowView: View {
 
   var body: some View {
     ZStack {
-      if library.libraryStatus == .needsAccess {
-        WelcomeView(grantAccess: grantAccess)
+      if window.isBrowsing {
+        SplitView(window: window, grantAccess: grantAccess)
           .transition(.opacity)
       } else {
-        SplitView(window: window, grantAccess: grantAccess)
+        WelcomeView(grantAccess: grantAccess)
           .transition(.opacity)
       }
     }
-    .animation(.easeInOut(duration: 0.25), value: library.libraryStatus == .needsAccess)
+    .animation(.easeInOut(duration: 0.25), value: window.isBrowsing)
     .modifier(Dialogs(window: window))
     .focusedSceneValue(\.window, window)
     .onAppear {

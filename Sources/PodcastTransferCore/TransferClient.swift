@@ -142,6 +142,9 @@ extension TransferClient {
       try fileManager.wrappedValue.createDirectory(at: folder, withIntermediateDirectories: true)
     }
     let copy = unfinished.appendingPathComponent(target.lastPathComponent)
+    // What’s left of a failed copy takes up space, and is in the way of another show’s episode with
+    // the same name.
+    defer { try? fileManager.wrappedValue.removeItem(at: copy) }
     if episode.isPackage {
       try await MediaPackageAudio.export(from: episode.fileURL, to: copy)
     } else {
