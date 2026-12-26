@@ -11,14 +11,10 @@ struct PodcastTransferApp: App {
 
   private static let logger = Logger(subsystem: "PodcastTransfer", category: "Telemetry")
 
-  /// The name that SwiftUI made for earlier versions’ windows from the type of what was in them. With
-  /// it, windows stay where people put them when they update.
-  private static let windowID =
-    "SwiftUI.WindowGroup<SwiftUI.ModifiedContent<PodcastTransferUI.PodcastTransferView, "
-    + "SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<"
-    + "PodcastTransferUI.PodcastTransferSceneModel>>>>-1"
+  private static let windowID = "main"
 
   init() {
+    UserDefaults.standard.keepWindowFrame(for: Self.windowID)
     prepareDependencies {
       $0.podcastLibrary = .live()
       $0.transferClient = .live()

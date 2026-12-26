@@ -18,7 +18,8 @@ extension View {
     toolbarBackground(isClear ? .hidden : .automatic, for: .windowToolbar)
   }
 
-  /// The window’s main action: tinted glass, or a filled button before macOS 26.
+  /// The window’s main action: tinted glass, or a filled button before macOS 26, when toolbars drew
+  /// it like their other buttons.
   @ViewBuilder func prominentButtonStyle() -> some View {
     if #available(macOS 26, *) {
       buttonStyle(.glassProminent)

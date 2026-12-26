@@ -22,7 +22,7 @@ public struct PodcastTransferCommands: Commands {
         .disabled(window?.selection.isEmpty ?? true)
     }
     CommandGroup(after: .textEditing) {
-      Button("Search Episodes") { window?.isSearching = true }
+      Button("Search Episodes") { searchCommandChosen() }
         .keyboardShortcut("f")
         .disabled(window?.library.libraryStatus != .loaded)
     }
@@ -30,6 +30,14 @@ public struct PodcastTransferCommands: Commands {
     CommandGroup(after: .sidebar) { ViewItems(window: window) }
     CommandMenu("Go") { GoItems(window: window) }
     CommandMenu("Episode") { EpisodeItems(window: window) }
+  }
+
+  private func searchCommandChosen() {
+    window?.isSearching = true
+    // Someone who clicked an episode during a search is still searching, so that changes nothing.
+    // This gives the keyboard back to the field.
+    let items = NSApp.keyWindow?.toolbar?.items ?? []
+    items.lazy.compactMap { $0 as? NSSearchToolbarItem }.first?.beginSearchInteraction()
   }
 }
 

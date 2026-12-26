@@ -90,8 +90,10 @@ private struct DestinationRow: View {
           Label("Eject “\(destination.deviceName)”", systemImage: "eject.fill")
             .labelStyle(.iconOnly)
             .imageScale(.small)
+            .foregroundStyle(.secondary)
         }
-        .buttonStyle(.borderless)
+        // On macOS 15, a borderless button here is black, even in dark mode.
+        .buttonStyle(.plain)
         .disabled(!window.canEject)
         .help("Eject “\(destination.deviceName)” (⌘E)")
         .transition(.opacity)
