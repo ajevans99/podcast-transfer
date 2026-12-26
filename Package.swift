@@ -22,7 +22,7 @@ let package = Package(
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.18.7"),
     .package(url: "https://github.com/pointfreeco/swift-sharing", from: "2.7.4"),
     .package(url: "https://github.com/groue/GRDB.swift", from: "7.6.0"),
-    .package(url: "https://github.com/TelemetryDeck/SwiftSDK", from: "2.11.0"),
+    .package(url: "https://github.com/TelemetryDeck/SwiftSDK", from: "3.0.2"),
   ],
   targets: [
     .target(
