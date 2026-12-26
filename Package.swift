@@ -74,7 +74,7 @@ let package = Package(
       dependencies: [
         "PodcastTransferCore",
         "PodcastTransferFeature",
-        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
       ]
     ),
     .testTarget(
@@ -86,7 +86,7 @@ let package = Package(
         "PodcastTransferCore",
         "PodcastTransferTelemetry",
         .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
-        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
       ],
       resources: [
         .process("__Snapshots__")

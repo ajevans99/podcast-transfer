@@ -17,7 +17,8 @@ jobs:
         swift: ["6"]
         include:
           - platform: macos
-            os: macos-15
+            # Xcode 26 often crashes while compiling App/AppIcon.icon on macOS 15.
+            os: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v7

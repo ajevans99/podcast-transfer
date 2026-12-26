@@ -13,9 +13,9 @@ enum MediaPackageAudio {
     var errorDescription: String? {
       switch self {
       case .invalidPackage(let detail):
-        return "Cannot extract downloaded audio: \(detail)"
+        return "Couldn’t extract the audio: \(detail)"
       case .noAudio:
-        return "The download does not contain a complete, unprotected audio stream."
+        return "The download doesn’t have a complete, unprotected audio stream."
       }
     }
   }
@@ -100,17 +100,14 @@ enum MediaPackageAudio {
       throw ExportError.noAudio
     }
     let output = workspace.appendingPathComponent("audio.m4a")
+    exporter.outputURL = output
     // Audio-only MPEG-4 supports the edit lists needed to retain interstitials
     // losslessly; the narrower .m4a export type rejects these compositions.
-    if #available(macOS 15, iOS 18, tvOS 18, watchOS 11, *) {
-      try await exporter.export(to: output, as: .mp4)
-    } else {
-      exporter.outputURL = output
-      exporter.outputFileType = .mp4
-      await exporter.export()
-      guard exporter.status == .completed else {
-        throw exporter.error ?? ExportError.noAudio
-      }
+    exporter.outputFileType = .mp4
+    // Built with Xcode 26.2, the newer `export(to:as:)` crashes on macOS 15.
+    await exporter.export()
+    guard exporter.status == .completed else {
+      throw exporter.error ?? ExportError.noAudio
     }
     try Task.checkCancellation()
     let pending = destination.deletingLastPathComponent()
@@ -370,7 +367,10 @@ enum MediaPackageAudio {
   }
 
   private static func document(at url: URL) throws -> XMLDocument {
-    try XMLDocument(data: Data(contentsOf: url), options: .nodeLoadExternalEntitiesNever)
+    guard FileManager.default.fileExists(atPath: url.path) else {
+      throw ExportError.invalidPackage("the download is incomplete.")
+    }
+    return try XMLDocument(data: Data(contentsOf: url), options: .nodeLoadExternalEntitiesNever)
   }
 
   private static func text(_ name: String, in node: XMLNode?) throws -> String? {

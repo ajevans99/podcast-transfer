@@ -9,6 +9,7 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - path: ../Sources/PodcastTransferApp
+      - path: AppIcon.icon
       - path: Resources
         buildPhase: resources
     dependencies:
@@ -30,6 +31,7 @@ targets:
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleIconName: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: "Podcast Transfer"
         INFOPLIST_KEY_CFBundleName: "Podcast Transfer"
@@ -40,7 +42,7 @@ targets:
         INFOPLIST_KEY_PodcastTransferSupportTitle: "Support Development"
         INFOPLIST_KEY_PodcastTransferSupportURL: "https://github.com/sponsors/ajevans99"
         INFOPLIST_KEY_PodcastTransferTelemetryAppID: "552F0968-C462-4979-AE19-11D8CEA9A4F8"
-        INFOPLIST_KEY_PodcastTransferDataAccessNote: "Scans local Apple Podcasts downloads and reads local metadata to identify episodes. Podcast metadata and episode content are not uploaded."
+        INFOPLIST_KEY_PodcastTransferDataAccessNote: "Podcast Transfer reads your Apple Podcasts library on this Mac to find downloaded episodes. It never uploads your podcasts or their details."
         # Overridden by `make build` for local builds.
         INFOPLIST_KEY_PodcastTransferGitSHA: ""
         INFOPLIST_KEY_PodcastTransferGitTag: ""

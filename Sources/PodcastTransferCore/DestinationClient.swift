@@ -4,13 +4,20 @@ import Foundation
 public struct DestinationClient: Sendable {
   public var listEpisodes: @Sendable (_ destination: URL) async throws -> [PodcastEpisode]
   public var deleteEpisode: @Sendable (_ fileURL: URL) async throws -> Void
+  /// The files that the library’s episodes have at a destination. A transfer skips those episodes.
+  public var transferredFiles:
+    @Sendable (_ episodes: [PodcastEpisode], _ destination: URL) async -> [PodcastEpisode.ID: URL]
 
   public init(
     listEpisodes: @escaping @Sendable (_ destination: URL) async throws -> [PodcastEpisode],
-    deleteEpisode: @escaping @Sendable (_ fileURL: URL) async throws -> Void
+    deleteEpisode: @escaping @Sendable (_ fileURL: URL) async throws -> Void,
+    transferredFiles:
+      @escaping @Sendable (_ episodes: [PodcastEpisode], _ destination: URL) async ->
+      [PodcastEpisode.ID: URL] = { _, _ in [:] }
   ) {
     self.listEpisodes = listEpisodes
     self.deleteEpisode = deleteEpisode
+    self.transferredFiles = transferredFiles
   }
 }
 
@@ -26,6 +33,8 @@ extension DestinationClient {
         .contentModificationDateKey,
       ]
       guard fileManager.wrappedValue.fileExists(atPath: destination.path) else { return [] }
+      // The enumerator below finds nothing in a folder it can’t read. This says why.
+      _ = try fileManager.wrappedValue.contentsOfDirectory(atPath: destination.path)
 
       let urls =
         (fileManager.wrappedValue.enumerator(
@@ -65,6 +74,13 @@ extension DestinationClient {
       }
     } deleteEpisode: { fileURL in
       try fileManager.wrappedValue.removeItem(at: fileURL)
+    } transferredFiles: { episodes, destination in
+      var files: [PodcastEpisode.ID: URL] = [:]
+      for episode in episodes {
+        let file = episode.transferredFileURL(in: destination)
+        if fileManager.wrappedValue.fileExists(atPath: file.path) { files[episode.id] = file }
+      }
+      return files
     }
   }
 

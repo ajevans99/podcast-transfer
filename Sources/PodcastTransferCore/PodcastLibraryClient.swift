@@ -5,9 +5,10 @@ import OSLog
 import Sharing
 
 public struct PodcastLibraryClient: Sendable {
-  public var loadEpisodes: @Sendable () async throws -> [PodcastEpisode]
+  /// The downloaded episodes, or `nil` if there’s no library where the app can see it.
+  public var loadEpisodes: @Sendable () async throws -> [PodcastEpisode]?
 
-  public init(loadEpisodes: @escaping @Sendable () async throws -> [PodcastEpisode]) {
+  public init(loadEpisodes: @escaping @Sendable () async throws -> [PodcastEpisode]?) {
     self.loadEpisodes = loadEpisodes
   }
 }
@@ -22,7 +23,7 @@ extension PodcastLibraryClient {
       try PodcastLibraryAccess.withAccess {
         guard FileManager.default.fileExists(atPath: databaseURL.path) else {
           logger.debug("Podcasts DB missing at \(databaseURL.path, privacy: .public)")
-          return []
+          return nil
         }
 
         func materializeArtworkURL(_ raw: String?) -> URL? {
@@ -98,9 +99,8 @@ extension PodcastLibraryClient {
             let podcastImageURL: String? = row["podcastImageURL"]
             let podcastArtworkTemplateURL: String? = row["podcastArtworkTemplateURL"]
 
-            let artworkURL =
-              materializeArtworkURL(episodeArtworkTemplateURL)
-              ?? materializeArtworkURL(podcastImageURL)
+            let podcastArtworkURL =
+              materializeArtworkURL(podcastImageURL)
               ?? materializeArtworkURL(podcastArtworkTemplateURL)
 
             episodes.append(
@@ -112,15 +112,13 @@ extension PodcastLibraryClient {
                 fileURL: fileURL,
                 fileSize: size,
                 createdAt: createdAt,
-                artworkURL: artworkURL
+                artworkURL: materializeArtworkURL(episodeArtworkTemplateURL) ?? podcastArtworkURL,
+                podcastArtworkURL: podcastArtworkURL
               )
             )
           }
 
-          // UI sorts again, but keep a sensible default here too.
-          return episodes.sorted { lhs, rhs in
-            (lhs.createdAt ?? .distantPast) > (rhs.createdAt ?? .distantPast)
-          }
+          return episodes.newestFirst()
         }
       }
     }

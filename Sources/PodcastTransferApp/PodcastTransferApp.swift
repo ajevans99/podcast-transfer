@@ -3,21 +3,24 @@ import OSLog
 import PodcastTransferFeature
 import PodcastTransferTelemetry
 import PodcastTransferUI
-import Sharing
 import SwiftUI
 
 @main
 struct PodcastTransferApp: App {
-  @StateObject private var sceneModel = PodcastTransferSceneModel()
+  @State private var library: PodcastTransferViewModel
 
   private static let logger = Logger(subsystem: "PodcastTransfer", category: "Telemetry")
 
+  private static let windowID = "main"
+
   init() {
+    UserDefaults.standard.keepWindowFrame(for: Self.windowID)
     prepareDependencies {
       $0.podcastLibrary = .live()
       $0.transferClient = .live()
       $0.telemetryClient = .live()
     }
+    _library = State(initialValue: PodcastTransferViewModel())
 
     let rawAppID =
       (Bundle.main.object(forInfoDictionaryKey: "PodcastTransferTelemetryAppID") as? String) ?? ""
@@ -42,18 +45,13 @@ struct PodcastTransferApp: App {
   }
 
   var body: some Scene {
-    WindowGroup {
-      PodcastTransferView(viewModel: sceneModel.viewModel)
-        .environmentObject(sceneModel)
+    WindowGroup(id: Self.windowID) {
+      PodcastTransferView(library: library)
     }
-    .defaultSize(width: 1100, height: 760)
+    .defaultSize(width: 1160, height: 760)
     .commands {
       PodcastTransferCommands()
+      AboutAndHelpCommands()
     }
-
-    Window("About Podcast Transfer", id: "about") {
-      AboutView()
-    }
-    .windowResizability(.contentSize)
   }
 }

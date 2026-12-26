@@ -14,15 +14,19 @@ public struct AboutInfo: Sendable, Equatable {
     }
   }
 
+  /// An open source package the app is built with.
   public struct Acknowledgement: Identifiable, Sendable, Equatable {
     public var name: String
     public var url: URL?
+    /// Who holds the copyright, and the license when it isn’t MIT.
+    public var copyright: String
 
     public var id: String { name }
 
-    public init(name: String, url: URL?) {
+    public init(name: String, url: URL?, copyright: String = "") {
       self.name = name
       self.url = url
+      self.copyright = copyright
     }
   }
 
@@ -84,22 +88,45 @@ public struct AboutInfo: Sendable, Equatable {
     gitSHA: "",
     gitTag: "",
     buildIdentifier: "",
-    acknowledgements: [
-      .init(
-        name: "swift-dependencies",
-        url: URL(string: "https://github.com/pointfreeco/swift-dependencies")
-      ),
-      .init(
-        name: "swift-sharing",
-        url: URL(string: "https://github.com/pointfreeco/swift-sharing")
-      ),
-      .init(
-        name: "swift-snapshot-testing",
-        url: URL(string: "https://github.com/pointfreeco/swift-snapshot-testing")
-      ),
-      .init(name: "GRDB.swift", url: URL(string: "https://github.com/groue/GRDB.swift")),
-    ]
+    acknowledgements: Acknowledgement.all
   )
+}
+
+extension AboutInfo.Acknowledgement {
+  /// The packages in the app, and the one its tests use.
+  public static let all: [Self] = [
+    .init(
+      name: "swift-dependencies",
+      url: URL(string: "https://github.com/pointfreeco/swift-dependencies"),
+      copyright: "Copyright (c) 2022 Point-Free, Inc."
+    ),
+    .init(
+      name: "swift-sharing",
+      url: URL(string: "https://github.com/pointfreeco/swift-sharing"),
+      copyright: "Copyright (c) 2024 Point-Free, Inc."
+    ),
+    .init(
+      name: "swift-snapshot-testing",
+      url: URL(string: "https://github.com/pointfreeco/swift-snapshot-testing"),
+      copyright: "Copyright (c) 2019 Point-Free, Inc."
+    ),
+    .init(
+      name: "GRDB.swift",
+      url: URL(string: "https://github.com/groue/GRDB.swift"),
+      copyright: "Copyright (C) 2015-2025 Gwendal Roué"
+    ),
+    .init(
+      name: "TelemetryDeck Swift SDK",
+      url: URL(string: "https://github.com/TelemetryDeck/SwiftSDK"),
+      copyright: "Copyright (c) 2020 Daniel Jilg"
+    ),
+    .init(
+      name: "Swift Collections",
+      url: URL(string: "https://github.com/apple/swift-collections"),
+      copyright: "Copyright (c) Apple Inc. and the Swift project authors. "
+        + "Apache License 2.0 with Runtime Library Exception."
+    ),
+  ]
 }
 
 public struct AboutInfoClient: Sendable {
@@ -159,21 +186,7 @@ extension AboutInfoClient: DependencyKey {
         gitSHA: string("PodcastTransferGitSHA"),
         gitTag: string("PodcastTransferGitTag"),
         buildIdentifier: string("PodcastTransferBuildIdentifier"),
-        acknowledgements: [
-          .init(
-            name: "swift-dependencies",
-            url: URL(string: "https://github.com/pointfreeco/swift-dependencies")
-          ),
-          .init(
-            name: "swift-sharing",
-            url: URL(string: "https://github.com/pointfreeco/swift-sharing")
-          ),
-          .init(
-            name: "swift-snapshot-testing",
-            url: URL(string: "https://github.com/pointfreeco/swift-snapshot-testing")
-          ),
-          .init(name: "GRDB.swift", url: URL(string: "https://github.com/groue/GRDB.swift")),
-        ]
+        acknowledgements: AboutInfo.Acknowledgement.all
       )
     }
   )
