@@ -23,7 +23,13 @@ the ones you choose to an MP3 player, a network drive, a backup disk, or any oth
 
 Podcast Transfer requires macOS 14 or later, and Apple Podcasts with downloaded episodes.
 [Download the latest release](https://github.com/ajevans99/podcast-transfer/releases/latest), open
-it, and drag Podcast Transfer to Applications.
+it, and drag Podcast Transfer to Applications. Or install it with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask ajevans99/tap/podcast-transfer
+```
+
+If you already have the app from a download, add `--force` to replace that copy. Your settings stay.
 
 macOS protects your Podcasts library, so the app asks for access the first time you open it. Click
 Grant Access, then click Grant Access again in the panel that opens, without choosing another folder.
