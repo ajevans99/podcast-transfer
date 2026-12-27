@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The drive’s metal plug, with its two square holes. -->
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M440 784 H584 V920 A18 18 0 0 1 566 938 H458 A18 18 0 0 1 440 920 Z
+    M467 849 H491 A4 4 0 0 1 495 853 V885 A4 4 0 0 1 491 889 H467 A4 4 0 0 1 463 885 V853 A4 4 0 0 1 467 849 Z
+    M533 849 H557 A4 4 0 0 1 561 853 V885 A4 4 0 0 1 557 889 H533 A4 4 0 0 1 529 885 V853 A4 4 0 0 1 533 849 Z"/>
+</svg>
