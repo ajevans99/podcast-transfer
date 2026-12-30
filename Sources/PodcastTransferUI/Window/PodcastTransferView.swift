@@ -65,8 +65,11 @@ struct WindowView: View {
     panel.allowsMultipleSelection = false
     panel.directoryURL = library.librarySuggestedFolder
     panel.message =
-      "This folder holds your Podcasts library. Click Grant Access to let Podcast Transfer read it."
-    panel.prompt = "Grant Access"
+      String(
+        localized:
+          "This folder holds your Podcasts library. Click Grant Access to let Podcast Transfer read it."
+      )
+    panel.prompt = String(localized: "Grant Access")
     guard panel.runModal() == .OK, let folder = panel.url else { return }
     Task { await window.libraryFolderChosen(folder) }
   }
@@ -179,7 +182,7 @@ private struct TransferButton: View {
     Button {
       Task { await window.transferButtonTapped() }
     } label: {
-      Text(count == 0 ? "Transfer" : "Transfer \(count)")
+      Text(count == 0 ? String(localized: "Transfer") : String(localized: "Transfer \(count)"))
         .monospacedDigit()
         .contentTransition(.numericText(value: Double(count)))
         .padding(.horizontal, 4)
@@ -205,11 +208,15 @@ private struct Dialogs: ViewModifier {
       }
       .fileDialogMessage(
         window.episodesAwaitingDestination.isEmpty
-          ? "Choose the folder or device to copy episodes to."
-          : "Choose where to copy \(WindowModel.count(window.episodesAwaitingDestination.count, "episode"))."
+          ? String(localized: "Choose the folder or device to copy episodes to.")
+          : String(
+            localized:
+              "Choose where to copy \(WindowModel.count(window.episodesAwaitingDestination.count, "episode"))."
+          )
       )
       .fileDialogConfirmationLabel(
-        window.episodesAwaitingDestination.isEmpty ? "Choose" : "Transfer"
+        window.episodesAwaitingDestination.isEmpty
+          ? String(localized: "Choose") : String(localized: "Transfer")
       )
       // The panel would otherwise open where the last one did, which can be the Podcasts library.
       .fileDialogDefaultDirectory(window.suggestedDestination)

@@ -12,34 +12,44 @@ import PodcastTransferCore
   static func credits(for info: AboutInfo) -> NSAttributedString {
     let credits = Credits()
     credits.add(info.tagline + "\n")
-    credits.add("Website", link: info.homepageURL?.absoluteString)
+    credits.add(String(localized: "Website"), link: info.homepageURL?.absoluteString)
     for link in info.supportLinks {
       credits.add("  ·  ")
       credits.add(link.title, link: link.url.absoluteString)
     }
-    if !info.author.isEmpty { credits.add("\nMade by \(info.author)") }
+    if !info.author.isEmpty { credits.add("\n" + String(localized: "Made by \(info.author)")) }
 
-    credits.add("\n\nPrivacy\n", .heading)
+    credits.add("\n\n" + String(localized: "Privacy") + "\n", .heading)
     if !info.dataAccessNote.isEmpty { credits.add(info.dataAccessNote + "\n") }
     credits.add(
-      "It shares anonymous usage data through TelemetryDeck, such as which buttons are used and "
-        + "how transfers end. No personal data or episode content is sent.\n"
+      String(
+        localized:
+          "It shares anonymous usage data through TelemetryDeck, such as which buttons are used and how transfers end. No personal data or episode content is sent."
+      ) + "\n"
     )
-    credits.add("TelemetryDeck Privacy", link: "https://telemetrydeck.com/privacy/")
+    credits.add(
+      String(localized: "TelemetryDeck Privacy"),
+      link: "https://telemetrydeck.com/privacy/"
+    )
     credits.add("  ·  ")
-    credits.add("Privacy FAQ", link: "https://telemetrydeck.com/docs/guides/privacy-faq/")
+    credits.add(
+      String(localized: "Privacy FAQ"),
+      link: "https://telemetrydeck.com/docs/guides/privacy-faq/"
+    )
 
-    credits.add("\n\nAcknowledgements\n", .heading)
+    credits.add("\n\n" + String(localized: "Acknowledgements") + "\n", .heading)
     for package in info.acknowledgements {
       credits.add(package.name, link: package.url?.absoluteString)
       credits.add("\n")
       if !package.copyright.isEmpty { credits.add(package.copyright + "\n", .small) }
     }
-    credits.add("\nThe MIT License\n", .heading)
+    credits.add("\n" + String(localized: "The MIT License") + "\n", .heading)
     credits.add(mitLicense, .small)
 
     let build = [info.buildIdentifier, info.gitSHA].filter { !$0.isEmpty }
-    if !build.isEmpty { credits.add("\n\nBuild \(build.joined(separator: ", "))", .small) }
+    if !build.isEmpty {
+      credits.add("\n\n" + String(localized: "Build \(build.joined(separator: ", "))"), .small)
+    }
     return credits.text
   }
 

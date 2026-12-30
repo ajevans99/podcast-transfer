@@ -191,7 +191,7 @@ public final class WindowModel {
     let text = item.map {
       [$0.name, $0.context, $0.kind].compactMap { $0 }.joined(separator: ", ")
     }
-    feedbackClient.announce(text ?? "Nothing matches")
+    feedbackClient.announce(text ?? String(localized: "Nothing matches"))
   }
 
   public func paletteItemChosen(_ item: PaletteItem) {
@@ -220,7 +220,7 @@ public final class WindowModel {
       try await library.grantLibraryAccess(folder)
     } catch {
       alert = AlertMessage(
-        title: "Couldn’t Get Access to Your Podcasts",
+        title: String(localized: "Couldn’t Get Access to Your Podcasts"),
         message: error.localizedDescription
       )
     }
@@ -282,7 +282,7 @@ public final class WindowModel {
       try library.changeDestination(to: result.get())
     } catch {
       alert = AlertMessage(
-        title: "Couldn’t Use That Folder",
+        title: String(localized: "Couldn’t Use That Folder"),
         message: error.localizedDescription
       )
       return
@@ -305,7 +305,7 @@ public final class WindowModel {
       try await library.eject()
     } catch {
       alert = AlertMessage(
-        title: "Couldn’t Eject “\(destination.deviceName)”",
+        title: String(localized: "Couldn’t Eject “\(destination.deviceName)”"),
         message: error.localizedDescription
       )
     }
@@ -336,7 +336,8 @@ public final class WindowModel {
     } catch {
       alert = AlertMessage(
         title: episodes.count == 1
-          ? "Couldn’t Delete “\(episodes[0].title)”" : "Couldn’t Delete Some Episodes",
+          ? String(localized: "Couldn’t Delete “\(episodes[0].title)”")
+          : String(localized: "Couldn’t Delete Some Episodes"),
         message: error.localizedDescription
       )
     }

@@ -4,7 +4,7 @@ import PodcastTransferCore
 extension WindowModel {
   public var title: String {
     switch item {
-    case .allEpisodes: "All Episodes"
+    case .allEpisodes: String(localized: "All Episodes")
     case .destination: library.destination?.name ?? ""
     case .show(let id): id
     }
@@ -29,9 +29,17 @@ extension WindowModel {
     guard isKnown else { return nil }
     let total = allEpisodes.count
     let selected = selectedEpisodes.count
-    if selected > 0 { return "\(selected.formatted()) of \(Self.count(total, "episode")) selected" }
+    if selected > 0 {
+      return total == 1
+        ? String(localized: "\(selected.formatted()) of \(total.formatted()) episode selected")
+        : String(localized: "\(selected.formatted()) of \(total.formatted()) episodes selected")
+    }
     let visible = visibleEpisodes.count
-    if visible < total { return "\(visible.formatted()) of \(Self.count(total, "episode"))" }
+    if visible < total {
+      return total == 1
+        ? String(localized: "\(visible.formatted()) of \(total.formatted()) episode")
+        : String(localized: "\(visible.formatted()) of \(total.formatted()) episodes")
+    }
     return Self.count(total, "episode")
   }
 
@@ -43,31 +51,57 @@ extension WindowModel {
   }
 
   public var transferHelp: String {
-    guard let destination = library.destination else { return "Choose where to copy episodes" }
-    if library.isTransferring { return "Copying to “\(destination.name)”" }
+    guard let destination = library.destination else {
+      return String(localized: "Choose where to copy episodes")
+    }
+    if library.isTransferring { return String(localized: "Copying to “\(destination.name)”") }
     if library.destinationStatus == .disconnected {
-      return "Connect “\(destination.deviceName)” to transfer episodes to it"
+      return String(localized: "Connect “\(destination.deviceName)” to transfer episodes to it")
     }
     let count = item == .destination ? 0 : selectedEpisodes.count
     return count == 0
-      ? "Select episodes to copy to “\(destination.name)”"
-      : "Copy \(Self.count(count, "episode")) to “\(destination.name)” (⌘↩)"
+      ? String(localized: "Select episodes to copy to “\(destination.name)”")
+      : String(localized: "Copy \(Self.count(count, "episode")) to “\(destination.name)” (⌘↩)")
   }
 
   public var deletionTitle: String {
     guard let deletion else { return "" }
     return deletion.count == 1
-      ? "Delete “\(deletion[0].title)”?" : "Delete \(Self.count(deletion.count, "episode"))?"
+      ? String(localized: "Delete “\(deletion[0].title)”?")
+      : String(localized: "Delete \(Self.count(deletion.count, "episode"))?")
   }
 
   public var deletionMessage: String {
-    let files = deletion?.count == 1 ? "the file" : "the files"
-    return "This permanently deletes \(files) from “\(library.destination?.name ?? "")”. "
-      + "Your Podcasts library doesn’t change."
+    let destination = library.destination?.name ?? ""
+    return deletion?.count == 1
+      ? String(
+        localized:
+          "This permanently deletes the file from “\(destination)”. Your Podcasts library doesn’t change."
+      )
+      : String(
+        localized:
+          "This permanently deletes the files from “\(destination)”. Your Podcasts library doesn’t change."
+      )
   }
 
   public nonisolated static func count(_ count: Int, _ noun: String) -> String {
-    "\(count.formatted()) \(noun)\(count == 1 ? "" : "s")"
+    // Keep this public helper source-compatible; every app caller uses one of these nouns.
+    switch noun {
+    case "episode":
+      count == 1
+        ? String(localized: "\(count.formatted()) episode")
+        : String(localized: "\(count.formatted()) episodes")
+    case "Episode":
+      count == 1
+        ? String(localized: "\(count.formatted()) Episode")
+        : String(localized: "\(count.formatted()) Episodes")
+    case "show":
+      count == 1
+        ? String(localized: "\(count.formatted()) show")
+        : String(localized: "\(count.formatted()) shows")
+    default:
+      "\(count.formatted()) \(noun)\(count == 1 ? "" : "s")"
+    }
   }
 }
 
@@ -81,19 +115,34 @@ extension TransferOutcome {
   public var transferredText: String? {
     switch (copied, skipped) {
     case (0, 0): nil
-    case (0, _): "\(WindowModel.count(skipped, "episode")) already there"
-    case (_, 0): "Copied \(WindowModel.count(copied, "episode"))"
+    case (0, _):
+      skipped == 1
+        ? String(localized: "\(skipped.formatted()) episode already there")
+        : String(localized: "\(skipped.formatted()) episodes already there")
+    case (_, 0):
+      copied == 1
+        ? String(localized: "Copied \(copied.formatted()) episode")
+        : String(localized: "Copied \(copied.formatted()) episodes")
     default:
-      "Copied \(WindowModel.count(copied, "episode")), \(skipped.formatted()) already there"
+      copied == 1
+        ? String(
+          localized: "Copied \(copied.formatted()) episode, \(skipped.formatted()) already there"
+        )
+        : String(
+          localized: "Copied \(copied.formatted()) episodes, \(skipped.formatted()) already there"
+        )
     }
   }
 
   /// What isn’t, such as “2 couldn’t be copied”.
   public var failedText: String? {
     guard !failed.isEmpty else { return nil }
-    let count =
-      transferredText == nil
-      ? WindowModel.count(failed.count, "episode") : failed.count.formatted()
-    return "\(count) couldn’t be copied"
+    let count = failed.count
+    if transferredText == nil {
+      return count == 1
+        ? String(localized: "\(count.formatted()) episode couldn’t be copied")
+        : String(localized: "\(count.formatted()) episodes couldn’t be copied")
+    }
+    return String(localized: "\(count.formatted()) couldn’t be copied")
   }
 }

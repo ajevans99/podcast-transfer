@@ -237,12 +237,12 @@ public final class PodcastTransferViewModel {
       telemetryClient.track(
         .transferFailed(reason: .noDestination, selectedCount: episodes.count)
       )
-      transferState = .failed("Choose a destination first.")
+      transferState = .failed(String(localized: "Choose a destination first."))
       return
     }
     guard !episodes.isEmpty else {
       telemetryClient.track(.transferFailed(reason: .noSelection, selectedCount: 0))
-      transferState = .failed("Select at least one episode to transfer.")
+      transferState = .failed(String(localized: "Select at least one episode to transfer."))
       return
     }
 

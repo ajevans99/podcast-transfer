@@ -1,5 +1,6 @@
 name: PodcastTransfer
 options:
+  developmentLanguage: en
   deploymentTarget:
     macOS: "14.0"
 targets:

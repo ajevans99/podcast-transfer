@@ -107,18 +107,18 @@ extension TransferClient {
     let destination = Destination(destination)
     switch (error as? CocoaError)?.code {
     case .fileNoSuchFile, .fileReadNoSuchFile:
-      return "The download is no longer on this Mac."
+      return String(localized: "The download is no longer on this Mac.")
     case .fileReadNoPermission, .fileWriteNoPermission:
       let canReadDownload = PodcastLibraryAccess.withAccess {
         fileManager.wrappedValue.isReadableFile(atPath: episode.fileURL.path)
       }
       return canReadDownload
-        ? "You don’t have permission to add files to “\(destination.name)”."
-        : "You don’t have permission to read the download."
+        ? String(localized: "You don’t have permission to add files to “\(destination.name)”.")
+        : String(localized: "You don’t have permission to read the download.")
     case .fileWriteOutOfSpace:
-      return "“\(destination.deviceName)” doesn’t have enough space."
+      return String(localized: "“\(destination.deviceName)” doesn’t have enough space.")
     case .fileWriteVolumeReadOnly:
-      return "“\(destination.deviceName)” is read-only."
+      return String(localized: "“\(destination.deviceName)” is read-only.")
     default:
       return error.localizedDescription
     }

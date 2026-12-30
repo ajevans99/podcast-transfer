@@ -78,3 +78,9 @@ jobs:
       - name: Build on macOS
         run: |
           set -o pipefail && make build-ci | xcbeautify --renderer github-actions
+
+      - name: Verify compiled localizations
+        run: |
+          app_path=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/Debug/Podcast Transfer.app" -print -quit)
+          test -n "$app_path"
+          bash Scripts/check-localizations.sh "$app_path"

@@ -22,8 +22,10 @@ public struct NotPodcastsLibrary: LocalizedError, Equatable {
   public var folder: String
 
   public var errorDescription: String? {
-    "“\(folder)” isn’t the Podcasts library. "
-      + "Try again, and click Grant Access without choosing another folder."
+    String(
+      localized:
+        "“\(folder)” isn’t the Podcasts library. Try again, and click Grant Access without choosing another folder."
+    )
   }
 }
 
