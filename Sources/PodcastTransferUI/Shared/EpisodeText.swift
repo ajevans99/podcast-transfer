@@ -29,7 +29,7 @@ extension PodcastEpisode {
 
   /// What kind of file it is, such as “MP3 audio”.
   var kindText: String {
-    if isPackage { return "Downloaded stream" }
+    if isPackage { return String(localized: "Downloaded stream") }
     return UTType(filenameExtension: fileURL.pathExtension)?.localizedDescription
       ?? fileURL.pathExtension.uppercased()
   }

@@ -52,7 +52,7 @@ struct SidebarView: View {
 
   private func help(for show: Show) -> String {
     guard let author = show.author, author != show.title else { return show.title }
-    return "\(show.title), by \(author)"
+    return String(localized: "\(show.title), by \(author)")
   }
 }
 
@@ -118,8 +118,8 @@ private struct DestinationRow: View {
   }
 
   private var caption: String? {
-    if library.isEjecting { return "Ejecting…" }
-    if library.destinationStatus == .disconnected { return "Not Connected" }
+    if library.isEjecting { return String(localized: "Ejecting…") }
+    if library.destinationStatus == .disconnected { return String(localized: "Not Connected") }
     return destination.volumeName == destination.name ? nil : destination.volumeName
   }
 

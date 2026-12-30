@@ -20,9 +20,12 @@ struct PaletteField: NSViewRepresentable {
     field.delegate = context.coordinator
     field.cell?.isScrollable = true
     field.cell?.wraps = false
-    field.setAccessibilityLabel("Jump to")
+    field.setAccessibilityLabel(String(localized: "Jump to"))
     field.setAccessibilityHelp(
-      "Use the Up Arrow and Down Arrow keys to choose an item, then press Return to open it."
+      String(
+        localized:
+          "Use the Up Arrow and Down Arrow keys to choose an item, then press Return to open it."
+      )
     )
     return field
   }

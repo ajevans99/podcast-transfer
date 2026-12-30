@@ -41,7 +41,11 @@ extension WindowModel {
   public func paletteResults(for query: String) -> [PaletteResult] {
     let query = query.trimmingCharacters(in: .whitespaces)
     var items = [
-      PaletteItem(target: .sidebar(.allEpisodes), name: "All Episodes", kind: "Library")
+      PaletteItem(
+        target: .sidebar(.allEpisodes),
+        name: String(localized: "All Episodes"),
+        kind: String(localized: "Library")
+      )
     ]
     if let destination = library.destination {
       items.append(
@@ -49,12 +53,12 @@ extension WindowModel {
           target: .sidebar(.destination),
           name: destination.name,
           context: destination.volumeName == destination.name ? nil : destination.volumeName,
-          kind: "Destination"
+          kind: String(localized: "Destination")
         )
       )
     }
     items += library.shows.map {
-      PaletteItem(target: .sidebar(.show($0.id)), name: $0.title, kind: "Show")
+      PaletteItem(target: .sidebar(.show($0.id)), name: $0.title, kind: String(localized: "Show"))
     }
     guard !query.isEmpty else {
       return items.map { PaletteResult(item: $0, offsets: [], score: 0) }
@@ -65,7 +69,7 @@ extension WindowModel {
         target: .episode($0),
         name: $0.title,
         context: $0.podcastTitle,
-        kind: "Episode"
+        kind: String(localized: "Episode")
       )
     }
     let results = items.compactMap { item -> PaletteResult? in

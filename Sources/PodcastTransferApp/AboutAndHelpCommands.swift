@@ -19,13 +19,13 @@ struct AboutAndHelpCommands: Commands {
     }
     CommandGroup(replacing: .help) {
       let info = aboutInfoClient.load()
-      HelpLink("Podcast Transfer Help", Self.repository + "#readme")
+      HelpLink(String(localized: "Podcast Transfer Help"), Self.repository + "#readme")
         .keyboardShortcut("?")
-      HelpLink("Keyboard Shortcuts", Self.repository + "#keyboard-shortcuts")
+      HelpLink(String(localized: "Keyboard Shortcuts"), Self.repository + "#keyboard-shortcuts")
       Divider()
-      HelpLink("Release Notes", Self.repository + "/releases")
-      HelpLink("Report an Issue…", Self.repository + "/issues/new")
-      HelpLink("Privacy", Self.repository + "#privacy")
+      HelpLink(String(localized: "Release Notes"), Self.repository + "/releases")
+      HelpLink(String(localized: "Report an Issue…"), Self.repository + "/issues/new")
+      HelpLink(String(localized: "Privacy"), Self.repository + "#privacy")
       Divider()
       if let homepage = info.homepageURL { Link("Podcast Transfer Website", destination: homepage) }
       ForEach(info.supportLinks) { Link($0.title, destination: $0.url) }

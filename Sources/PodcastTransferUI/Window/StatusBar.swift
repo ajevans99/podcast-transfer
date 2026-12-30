@@ -86,7 +86,9 @@ private struct TransferStatus: View {
       Label(text, systemImage: "checkmark.circle")
         .bounceOnAppear()
       if window.library.destinationStatus == .ready {
-        LinkButton(title: "Show in Finder") { NSWorkspace.shared.open(outcome.destination) }
+        LinkButton(title: String(localized: "Show in Finder")) {
+          NSWorkspace.shared.open(outcome.destination)
+        }
       }
     }
     if let text = outcome.failedText {
@@ -94,7 +96,7 @@ private struct TransferStatus: View {
         .foregroundStyle(.red)
         .bounceOnAppear()
         .padding(.leading, 6)
-      LinkButton(title: "Show Why") { showsFailures = true }
+      LinkButton(title: String(localized: "Show Why")) { showsFailures = true }
         .popover(isPresented: $showsFailures, arrowEdge: .top) {
           FailureList(failures: outcome.failed, episodes: window.library.episodes)
         }

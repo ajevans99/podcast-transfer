@@ -73,9 +73,11 @@ public enum DeletionRefused: LocalizedError, Equatable {
   public var errorDescription: String? {
     switch self {
     case .inPodcastsLibrary:
-      "This download is in your Podcasts library. To delete it, use Apple Podcasts."
+      String(
+        localized: "This download is in your Podcasts library. To delete it, use Apple Podcasts."
+      )
     case .notAtDestination(let destination):
-      "The file isn’t in “\(destination.name)”."
+      String(localized: "The file isn’t in “\(destination.name)”.")
     }
   }
 }
@@ -89,7 +91,10 @@ public struct DestinationInPodcastsLibrary: LocalizedError, Equatable {
   }
 
   public var errorDescription: String? {
-    "“\(destination.name)” is in your Podcasts library. Choose a folder somewhere else."
+    String(
+      localized:
+        "“\(destination.name)” is in your Podcasts library. Choose a folder somewhere else."
+    )
   }
 }
 
@@ -102,6 +107,6 @@ public struct DestinationDisconnected: LocalizedError, Equatable {
   }
 
   public var errorDescription: String? {
-    "“\(destination.deviceName)” isn’t connected."
+    String(localized: "“\(destination.deviceName)” isn’t connected.")
   }
 }

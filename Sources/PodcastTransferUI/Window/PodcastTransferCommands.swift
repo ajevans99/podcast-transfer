@@ -52,7 +52,7 @@ private struct FileItems: View {
       Button("Choose Destination…") { window?.chooseDestinationButtonTapped() }
         .keyboardShortcut("d", modifiers: [.command, .shift])
         .disabled(window?.canChooseDestination != true)
-      Button(volume.map { "Eject “\($0)”" } ?? "Eject") {
+      Button(volume.map { String(localized: "Eject “\($0)”") } ?? String(localized: "Eject")) {
         Task { await window?.ejectButtonTapped() }
       }
       .keyboardShortcut("e")
@@ -99,7 +99,10 @@ private struct ViewItems: View {
   var window: WindowModel?
 
   var body: some View {
-    Button(window?.isInspectorPresented == true ? "Hide Inspector" : "Show Inspector") {
+    Button(
+      window?.isInspectorPresented == true
+        ? String(localized: "Hide Inspector") : String(localized: "Show Inspector")
+    ) {
       window?.isInspectorPresented.toggle()
     }
     .keyboardShortcut("i", modifiers: [.command, .control])
@@ -132,7 +135,10 @@ private struct EpisodeItems: View {
 
   var body: some View {
     let count = window?.selectedEpisodes.count ?? 0
-    Button(count > 1 && window?.item != .destination ? "Transfer \(count) Episodes" : "Transfer") {
+    Button(
+      count > 1 && window?.item != .destination
+        ? String(localized: "Transfer \(count) Episodes") : String(localized: "Transfer")
+    ) {
       Task { await window?.transferButtonTapped() }
     }
     .keyboardShortcut(.return)

@@ -13,9 +13,9 @@ enum MediaPackageAudio {
     var errorDescription: String? {
       switch self {
       case .invalidPackage(let detail):
-        return "Couldn’t extract the audio: \(detail)"
+        return String(localized: "Couldn’t extract the audio: \(detail)")
       case .noAudio:
-        return "The download doesn’t have a complete, unprotected audio stream."
+        return String(localized: "The download doesn’t have a complete, unprotected audio stream.")
       }
     }
   }
@@ -37,7 +37,7 @@ enum MediaPackageAudio {
     let (mainAsset, mainTrack) = try await audioTrack(in: staged.streams)
     let duration = try await mainAsset.load(.duration)
     guard duration.isNumeric, duration > .zero else {
-      throw ExportError.invalidPackage("invalid audio duration.")
+      throw ExportError.invalidPackage(String(localized: "invalid audio duration."))
     }
     let composition = AVMutableComposition()
     guard
@@ -53,7 +53,7 @@ enum MediaPackageAudio {
     for insertion in staged.interstitials {
       let position = CMTime(seconds: insertion.offset, preferredTimescale: 48_000)
       guard position >= cursor, position <= duration else {
-        throw ExportError.invalidPackage("unsupported interstitial timeline.")
+        throw ExportError.invalidPackage(String(localized: "unsupported interstitial timeline."))
       }
       try track.insertTimeRange(
         CMTimeRange(start: cursor, end: position),
@@ -64,14 +64,16 @@ enum MediaPackageAudio {
         CMTime(seconds: $0, preferredTimescale: 48_000)
       }
       if let remaining, !remaining.isNumeric {
-        throw ExportError.invalidPackage("invalid interstitial playout limit.")
+        throw ExportError.invalidPackage(String(localized: "invalid interstitial playout limit."))
       }
       for streams in insertion.streams {
         if remaining == .zero { break }
         let (asset, audio) = try await audioTrack(in: streams)
         let adDuration = try await asset.load(.duration)
         guard adDuration.isNumeric, adDuration > .zero else {
-          throw ExportError.invalidPackage("invalid interstitial audio duration.")
+          throw ExportError.invalidPackage(
+            String(localized: "invalid interstitial audio duration.")
+          )
         }
         let duration = remaining.map { min($0, adDuration) } ?? adDuration
         try track.insertTimeRange(
@@ -161,11 +163,11 @@ enum MediaPackageAudio {
         "//*[local-name()='DataItem'][*[local-name()='Role']='Master']/*[local-name()='DataPath']"
     )
     guard let playlistPath = playlistPaths.first?.stringValue else {
-      throw ExportError.invalidPackage("missing master playlist.")
+      throw ExportError.invalidPackage(String(localized: "missing master playlist."))
     }
     let dataDirectory = try boot.nodes(forXPath: "//*[local-name()='DataItems']/@Directory")
     guard let directory = dataDirectory.first?.stringValue else {
-      throw ExportError.invalidPackage("missing playlist directory.")
+      throw ExportError.invalidPackage(String(localized: "missing playlist directory."))
     }
     let dataURL = try localURL(directory, in: package)
     let playlist = try String(contentsOf: localURL(playlistPath, in: dataURL), encoding: .utf8)
@@ -195,18 +197,20 @@ enum MediaPackageAudio {
       let origin = try playlistOrigin(lines)
       for attributes in declarations {
         guard let id = attributes["ID"] else {
-          throw ExportError.invalidPackage("missing interstitial identifier.")
+          throw ExportError.invalidPackage(String(localized: "missing interstitial identifier."))
         }
         guard insertions[id] == nil else { continue }
         guard let start = attributes["START-DATE"].flatMap(date),
           attributes["X-RESUME-OFFSET"].flatMap(Double.init) == 0
         else {
-          throw ExportError.invalidPackage("unsupported interstitial timing.")
+          throw ExportError.invalidPackage(String(localized: "unsupported interstitial timing."))
         }
         let playoutLimit: Double?
         if let rawLimit = attributes["X-PLAYOUT-LIMIT"] {
           guard let limit = Double(rawLimit), limit.isFinite, limit >= 0 else {
-            throw ExportError.invalidPackage("invalid interstitial playout limit.")
+            throw ExportError.invalidPackage(
+              String(localized: "invalid interstitial playout limit.")
+            )
           }
           playoutLimit = limit
         } else {
@@ -224,17 +228,19 @@ enum MediaPackageAudio {
               try text("kDataItemNetworkURL", in: $0) == listURL
             }), let path = try text("DataPath", in: item)
           else {
-            throw ExportError.invalidPackage("an interstitial asset list is not downloaded.")
+            throw ExportError.invalidPackage(
+              String(localized: "an interstitial asset list is not downloaded.")
+            )
           }
           remoteAssets = try JSONDecoder().decode(
             AssetList.self,
             from: Data(contentsOf: localURL(path, in: dataURL))
           ).assets.map(\.uri)
         } else {
-          throw ExportError.invalidPackage("missing interstitial assets.")
+          throw ExportError.invalidPackage(String(localized: "missing interstitial assets."))
         }
         guard !remoteAssets.isEmpty else {
-          throw ExportError.invalidPackage("empty interstitial asset list.")
+          throw ExportError.invalidPackage(String(localized: "empty interstitial asset list."))
         }
         var adStreams: [[URL]] = []
         let assets = try boot.nodes(forXPath: "//*[local-name()='InterstitialAsset']")
@@ -242,13 +248,15 @@ enum MediaPackageAudio {
           guard let asset = try assets.first(where: { try text("NetworkURL", in: $0) == uri }),
             let path = try text("PathToLocalCopy", in: asset)
           else {
-            throw ExportError.invalidPackage("interstitial audio is not downloaded.")
+            throw ExportError.invalidPackage(
+              String(localized: "interstitial audio is not downloaded.")
+            )
           }
           let adsDirectory = try boot.nodes(
             forXPath: "//*[local-name()='InterstitialAssets']/@Directory"
           )
           guard let adsPath = adsDirectory.first?.stringValue else {
-            throw ExportError.invalidPackage("missing interstitial directory.")
+            throw ExportError.invalidPackage(String(localized: "missing interstitial directory."))
           }
           let adPackage = try localURL(path, in: localURL(adsPath, in: package))
           adStreams.append(
@@ -291,12 +299,14 @@ enum MediaPackageAudio {
         let initial = try info.nodes(forXPath: "//*[local-name()='ISEG']")
         let segments = try info.nodes(forXPath: "//*[local-name()='SEG']")
         guard initial.count == 1, !segments.isEmpty else {
-          throw ExportError.invalidPackage("unsupported or missing audio initialization segments.")
+          throw ExportError.invalidPackage(
+            String(localized: "unsupported or missing audio initialization segments.")
+          )
         }
         let ordered = try segments.map { node -> (Int, XMLNode) in
           guard let value = (node as? XMLElement)?.attribute(forName: "SeqNum")?.stringValue,
             let sequence = Int(value)
-          else { throw ExportError.invalidPackage("missing segment sequence.") }
+          else { throw ExportError.invalidPackage(String(localized: "missing segment sequence.")) }
           return (sequence, node)
         }.sorted { $0.0 < $1.0 }
         guard let first = ordered.first else { continue }
@@ -311,7 +321,9 @@ enum MediaPackageAudio {
         else { continue }
 
         guard ordered.enumerated().allSatisfy({ $0.element.0 == $0.offset }) else {
-          throw ExportError.invalidPackage("missing or duplicate downloaded fragments.")
+          throw ExportError.invalidPackage(
+            String(localized: "missing or duplicate downloaded fragments.")
+          )
         }
         let output = workspace.appendingPathComponent("\(UUID().uuidString).mp4")
         try FileManager.default.copyItem(at: probe, to: output)
@@ -337,10 +349,12 @@ enum MediaPackageAudio {
           let path = element.attribute(forName: "PATH")?.stringValue,
           let length = element.attribute(forName: "Len")?.stringValue.flatMap(Int.init),
           length > 0
-        else { throw ExportError.invalidPackage("invalid fragment metadata.") }
+        else { throw ExportError.invalidPackage(String(localized: "invalid fragment metadata.")) }
         let data = try Data(contentsOf: localURL(path, in: directory))
         guard data.count == length else {
-          throw ExportError.invalidPackage("a downloaded fragment is incomplete.")
+          throw ExportError.invalidPackage(
+            String(localized: "a downloaded fragment is incomplete.")
+          )
         }
         try handle.write(contentsOf: data)
       }
@@ -368,7 +382,7 @@ enum MediaPackageAudio {
 
   private static func document(at url: URL) throws -> XMLDocument {
     guard FileManager.default.fileExists(atPath: url.path) else {
-      throw ExportError.invalidPackage("the download is incomplete.")
+      throw ExportError.invalidPackage(String(localized: "the download is incomplete."))
     }
     return try XMLDocument(data: Data(contentsOf: url), options: .nodeLoadExternalEntitiesNever)
   }
@@ -381,7 +395,7 @@ enum MediaPackageAudio {
     let root = directory.resolvingSymlinksInPath().standardizedFileURL
     let url = root.appendingPathComponent(path).resolvingSymlinksInPath().standardizedFileURL
     guard !path.isEmpty, !path.hasPrefix("/"), url.path.hasPrefix(root.path + "/") else {
-      throw ExportError.invalidPackage("invalid local fragment path.")
+      throw ExportError.invalidPackage(String(localized: "invalid local fragment path."))
     }
     return url
   }
@@ -401,24 +415,28 @@ enum MediaPackageAudio {
       let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
       if line.hasPrefix("#EXT-X-PROGRAM-DATE-TIME:") {
         guard let timestamp = date(String(line.dropFirst("#EXT-X-PROGRAM-DATE-TIME:".count))) else {
-          throw ExportError.invalidPackage("invalid interstitial timeline origin.")
+          throw ExportError.invalidPackage(
+            String(localized: "invalid interstitial timeline origin.")
+          )
         }
         return timestamp.addingTimeInterval(-elapsed)
       } else if line.hasPrefix("#EXTINF:") {
         let value = line.dropFirst("#EXTINF:".count).split(separator: ",", maxSplits: 1).first
         guard pendingDuration == nil, let value, let duration = Double(value),
           duration.isFinite, duration >= 0
-        else { throw ExportError.invalidPackage("invalid media segment duration.") }
+        else {
+          throw ExportError.invalidPackage(String(localized: "invalid media segment duration."))
+        }
         pendingDuration = duration
       } else if !line.isEmpty, !line.hasPrefix("#") {
         guard let duration = pendingDuration else {
-          throw ExportError.invalidPackage("missing media segment duration.")
+          throw ExportError.invalidPackage(String(localized: "missing media segment duration."))
         }
         elapsed += duration
         pendingDuration = nil
       }
     }
-    throw ExportError.invalidPackage("missing interstitial timeline origin.")
+    throw ExportError.invalidPackage(String(localized: "missing interstitial timeline origin."))
   }
 
   private static func attributes(_ string: String) throws -> [String: String] {
@@ -434,13 +452,15 @@ enum MediaPackageAudio {
         current.append(character)
       }
     }
-    guard !quoted else { throw ExportError.invalidPackage("invalid playlist attributes.") }
+    guard !quoted else {
+      throw ExportError.invalidPackage(String(localized: "invalid playlist attributes."))
+    }
     parts.append(current)
     var result: [String: String] = [:]
     for part in parts {
       let pair = part.split(separator: "=", maxSplits: 1)
       guard pair.count == 2 else {
-        throw ExportError.invalidPackage("invalid playlist attribute.")
+        throw ExportError.invalidPackage(String(localized: "invalid playlist attribute."))
       }
       result[String(pair[0])] = String(pair[1]).trimmingCharacters(
         in: CharacterSet(charactersIn: "\"")

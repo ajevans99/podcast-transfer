@@ -24,7 +24,7 @@ struct PaletteView: View {
           .accessibilityHidden(true)
         PaletteField(
           text: $query,
-          prompt: "Jump to a show or episode",
+          prompt: String(localized: "Jump to a show or episode"),
           onMove: { move($0, from: current, in: results) },
           onSubmit: { if let current { window.paletteItemChosen(current.item) } },
           onCancel: { window.isPalettePresented = false }

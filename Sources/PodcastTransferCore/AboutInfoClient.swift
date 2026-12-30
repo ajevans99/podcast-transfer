@@ -171,18 +171,24 @@ extension AboutInfoClient: DependencyKey {
           return []
         }
 
-        return [.init(title: title, url: url)]
+        return [
+          .init(title: bundle.localizedString(forKey: title, value: title, table: nil), url: url)
+        ]
       }()
 
       return AboutInfo(
         bundleDisplayName: bundleDisplayName,
         version: version,
         buildNumber: buildNumber,
-        tagline: tagline,
+        tagline: bundle.localizedString(forKey: tagline, value: tagline, table: nil),
         author: string("PodcastTransferAuthor"),
         homepageURL: homepageURL,
         supportLinks: supportLinks,
-        dataAccessNote: string("PodcastTransferDataAccessNote"),
+        dataAccessNote: bundle.localizedString(
+          forKey: string("PodcastTransferDataAccessNote"),
+          value: string("PodcastTransferDataAccessNote"),
+          table: nil
+        ),
         gitSHA: string("PodcastTransferGitSHA"),
         gitTag: string("PodcastTransferGitTag"),
         buildIdentifier: string("PodcastTransferBuildIdentifier"),
